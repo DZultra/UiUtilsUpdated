@@ -40,10 +40,6 @@
 
   "accessWidener": "ui_utils.accesswidener",
 
-  "suggests": {
-    "another-mod": "*"
-  },
-
   "breaks": {
     "modernfix": "*",
     "wurst": "*",

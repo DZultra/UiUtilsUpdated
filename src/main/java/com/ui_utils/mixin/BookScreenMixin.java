@@ -1,67 +1,37 @@
 package com.ui_utils.mixin;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.ui_utils.SharedVariables;
+import com.ui_utils.gui.UiUtilsWidgets;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.BookEditScreen;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.LecternMenu;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.ui_utils.MainClient;
-import com.ui_utils.SharedVariables;
 
-import java.util.regex.Pattern;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.network.chat.Component;
-
-@Mixin(BookViewScreen.class)
-public class BookScreenMixin extends Screen {
-    protected BookScreenMixin(Component title) {
-        super(title);
+// book screens are not container screens, BookViewScreen also covers LecternScreen
+@Mixin({BookViewScreen.class, BookEditScreen.class})
+public abstract class BookScreenMixin extends Screen {
+    private BookScreenMixin() {
+        super(Component.empty());
     }
-    @Unique
-    private static final Minecraft mc = Minecraft.getInstance();
 
     @Inject(at = @At("TAIL"), method = "init")
-    public void init(CallbackInfo ci) {
+    private void init(CallbackInfo ci) {
         if (SharedVariables.enabled) {
-            MainClient.createWidgets(mc, this);
+            UiUtilsWidgets.addTo(this);
+        }
+    }
 
-            // create chat box
-            EditBox addressField = new EditBox(font, 5, 245, 160, 20, Component.nullToEmpty("Chat ...")) {
-                @Override
-                public boolean keyPressed(KeyEvent input) {
-                    if (input.input() == InputConstants.KEY_RETURN) {
-                        if (this.getValue().equals("^toggleuiutils")) {
-                            SharedVariables.enabled = !SharedVariables.enabled;
-                            if (mc.player != null) {
-                                mc.player.sendSystemMessage(Component.nullToEmpty("UI-Utils is now " + (SharedVariables.enabled ? "enabled" : "disabled") + "."));
-                            }
-                            return false;
-                        }
-
-                        if (mc.getConnection() != null) {
-                            if (this.getValue().startsWith("/")) {
-                                mc.getConnection().sendCommand(this.getValue().replaceFirst(Pattern.quote("/"), ""));
-                            } else {
-                                mc.getConnection().sendChat(this.getValue());
-                            }
-                        } else {
-                            MainClient.LOGGER.warn("Minecraft network handler (mc.getNetworkHandler()) was null while trying to send chat message from UI Utils.");
-                        }
-
-                        this.setValue("");
-                    }
-                    return super.keyPressed(input);
-                }
-            };
-            addressField.setValue("");
-            addressField.setMaxLength(255);
-
-            this.addRenderableWidget(addressField);
+    // a lectern is the only book gui backed by a container, so only show its sync id / revision
+    @Inject(at = @At("TAIL"), method = "extractRenderState")
+    private void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+        if (SharedVariables.enabled && this.minecraft.player != null && this.minecraft.player.containerMenu instanceof LecternMenu) {
+            UiUtilsWidgets.drawContainerInfo(graphics, this.font);
         }
     }
 }

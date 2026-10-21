@@ -2,21 +2,19 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.ui_utils.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractSignEditScreenMixin",
-    "BookEditScreenMixin",
     "BookScreenMixin",
     "ChatScreenMixin",
     "ClientCommonNetworkHandlerMixin",
     "ClientConnectionMixin",
+    "CreativeInventoryScreenMixin",
     "HandledScreenMixin",
     "MultiplayerScreenMixin",
-    "ScreenMixin",
+    "RecipeBookScreenMixin",
     "SleepingChatScreenMixin",
-    "TitleScreenMixin",
-    "accessor.ClientConnectionAccessor",
-    "accessor.ScreenAccessor"
+    "accessor.ClientConnectionAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
