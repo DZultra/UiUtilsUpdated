@@ -71,10 +71,11 @@ public final class UiPackets {
 
     // true if the packet was dropped or queued instead of sent
     public static boolean intercept(Packet<?> packet) {
-        if (!ModConfig.get().enabled) {
+        // Connection.send also runs for the integrated server's connections, so the cheap check comes first
+        if (!(packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket)) {
             return false;
         }
-        if (!(packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket)) {
+        if (!ModConfig.get().enabled) {
             return false;
         }
         if (!sending) {

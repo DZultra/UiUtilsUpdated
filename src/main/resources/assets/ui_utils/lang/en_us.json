@@ -11,7 +11,7 @@
   "ui_utils_updated.config.category.general": "General",
   "ui_utils_updated.config.category.general.tooltip": "Turn the mod on or off and choose where it shows up.",
   "ui_utils_updated.config.category.widgets": "Widgets",
-  "ui_utils_updated.config.category.widgets.tooltip": "Choose which buttons are shown in container screens and in which order.",
+  "ui_utils_updated.config.category.widgets.tooltip": "Choose which buttons are shown in container, book and lectern screens and in which order.",
   "ui_utils_updated.config.category.resource_packs": "Resource Packs",
   "ui_utils_updated.config.category.resource_packs.tooltip": "Skip resource packs sent by servers.",
 
@@ -27,7 +27,7 @@
   "ui_utils_updated.config.option.enabled": "Enabled",
   "ui_utils_updated.config.option.enabled.description": "Turns the whole mod on or off. When disabled, no buttons are shown, packets are no longer held back or dropped, delayed packets are discarded and resource packs are no longer bypassed. Can also be toggled with /uiutils toggle.",
   "ui_utils_updated.config.option.show_container_info": "Show Sync Id & Revision",
-  "ui_utils_updated.config.option.show_container_info.description": "Shows the sync id and revision of the open container at the top of container screens.",
+  "ui_utils_updated.config.option.show_container_info.description": "Shows the sync id and revision of the open container next to the buttons in container and lectern screens.",
   "ui_utils_updated.config.option.container_screens": "Container Screens",
   "ui_utils_updated.config.option.container_screens.description": "Shows the buttons from the Widgets category in inventories, chests and other container screens.",
   "ui_utils_updated.config.option.book_screens": "Book & Lectern Screens",
@@ -43,7 +43,7 @@
   "ui_utils_updated.config.option.force_deny": "Force Deny",
   "ui_utils_updated.config.option.force_deny.description": "Also bypasses resource packs the server marks as optional. Only used when \"Bypass Resource Packs\" is enabled.",
   "ui_utils_updated.config.option.container_widgets": "Container Widgets",
-  "ui_utils_updated.config.option.container_widgets.description": "The buttons shown in container screens, from top to bottom. Reorder them with the arrows, remove the ones you don't need, or add them back at the bottom. Each widget is only shown once.",
+  "ui_utils_updated.config.option.container_widgets.description": "The buttons shown in container, book and lectern screens, from top to bottom. Reorder them with the arrows, remove the ones you don't need, or add them back at the bottom. Each widget is only shown once.",
 
   "ui_utils_updated.widget.close_without_packet": "Close without packet",
   "ui_utils_updated.widget.de_sync": "De-sync",
@@ -73,6 +73,7 @@
 
   "ui_utils_updated.message.prefix": "UI Utils",
   "ui_utils_updated.message.packets_sent": "Sent %s packets.",
+  "ui_utils_updated.message.packets_dropped": "Dropped %s delayed packets, because \"Send packets\" is off.",
   "ui_utils_updated.message.mod_toggled": "Mod %s.",
   "ui_utils_updated.message.state.enabled": "enabled",
   "ui_utils_updated.message.state.disabled": "disabled"

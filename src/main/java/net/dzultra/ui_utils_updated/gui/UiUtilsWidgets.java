@@ -150,9 +150,13 @@ public final class UiUtilsWidgets {
         if (connection == null) {
             return;
         }
-        int sent = UiPackets.stopDelaying(connection::send);
-        if (sent > 0) {
-            ChatMessages.packetsSent(sent);
+        // with "Send packets" off, the released packets are dropped like any other click
+        boolean sending = UiPackets.isSending();
+        int count = UiPackets.stopDelaying(connection::send);
+        if (count > 0 && sending) {
+            ChatMessages.packetsSent(count);
+        } else if (count > 0) {
+            ChatMessages.packetsDropped(count);
         }
     }
 

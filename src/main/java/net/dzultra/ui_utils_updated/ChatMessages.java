@@ -16,6 +16,11 @@ public final class ChatMessages {
                 Component.literal(String.valueOf(count)).withStyle(ChatFormatting.WHITE)));
     }
 
+    public static void packetsDropped(int count) {
+        send(Component.translatable("ui_utils_updated.message.packets_dropped",
+                Component.literal(String.valueOf(count)).withStyle(ChatFormatting.WHITE)));
+    }
+
     public static void modToggled(boolean enabled) {
         Component state = enabled
                 ? Component.translatable("ui_utils_updated.message.state.enabled").withStyle(ChatFormatting.GREEN)

@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -63,9 +64,14 @@ public class ModConfig {
         return HANDLER.instance();
     }
 
-    // the config file can be edited by hand, so unknown names (read as null) and duplicates are skipped
+    // the config file can be edited by hand, so unknown names (read as null) are skipped
+    private List<ContainerWidget> knownContainerWidgets() {
+        return containerWidgets.stream().filter(Objects::nonNull).toList();
+    }
+
+    // the list in the config screen can hold a widget twice, it is only shown once
     public List<ContainerWidget> containerWidgets() {
-        return containerWidgets.stream().filter(Objects::nonNull).distinct().toList();
+        return knownContainerWidgets().stream().distinct().toList();
     }
 
     public static Option<Boolean> createEnabledOption() {
@@ -114,17 +120,21 @@ public class ModConfig {
     }
 
     public static ListOption<ContainerWidget> createContainerWidgetsOption() {
-        return ListOption.<ContainerWidget>createBuilder()
+        // "+" should add a widget missing from the list in the screen, which may not be saved yet
+        AtomicReference<ListOption<ContainerWidget>> listOption = new AtomicReference<>();
+        listOption.set(ListOption.<ContainerWidget>createBuilder()
                 .name(Component.translatable("ui_utils_updated.config.option.container_widgets"))
                 .description(OptionDescription.of(Component.translatable("ui_utils_updated.config.option.container_widgets.description")))
-                .binding(HANDLER.defaults().containerWidgets, () -> get().containerWidgets(), newVal -> get().containerWidgets = newVal)
+                // the getter must return exactly what was saved, or YACL would always see unsaved changes
+                .binding(HANDLER.defaults().containerWidgets, () -> get().knownContainerWidgets(), newVal -> get().containerWidgets = new ArrayList<>(newVal))
                 .controller(option -> EnumControllerBuilder.create(option)
                         .enumClass(ContainerWidget.class)
                         .formatValue(ContainerWidget::displayName))
-                .initial(ModConfig::firstMissingWidget)
+                .initial(() -> firstMissingWidget(listOption.get().pendingValue()))
                 .insertEntriesAtEnd(true)
                 .maximumNumberOfEntries(ContainerWidget.values().length)
-                .build();
+                .build());
+        return listOption.get();
     }
 
     // greys the option out while "Enabled" is switched off in the screen, before it is even saved
@@ -134,8 +144,7 @@ public class ModConfig {
         return option;
     }
 
-    private static ContainerWidget firstMissingWidget() {
-        List<ContainerWidget> current = get().containerWidgets();
+    private static ContainerWidget firstMissingWidget(List<ContainerWidget> current) {
         return Arrays.stream(ContainerWidget.values())
                 .filter(widget -> !current.contains(widget))
                 .findFirst()

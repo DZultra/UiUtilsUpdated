@@ -4,6 +4,7 @@ import net.dzultra.ui_utils_updated.config.ConfigScreenFactory;
 import net.dzultra.ui_utils_updated.config.ModConfig;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
@@ -18,6 +19,14 @@ public final class UiUtilsCommand {
                     UiUtilsUpdatedClient.setEnabled(enabled);
                     ModConfig.HANDLER.save();
                     ChatMessages.modToggled(enabled);
+                    // typed into the chat box, the gui behind it would keep its buttons until reopened
+                    Minecraft mc = command.getSource().getClient();
+                    mc.schedule(() -> {
+                        Screen screen = mc.gui.screen();
+                        if (screen != null) {
+                            screen.resize(screen.width, screen.height);
+                        }
+                    });
                     return 1;
                 }))
                 .then(literal("config").executes(command -> {
