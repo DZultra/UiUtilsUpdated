@@ -29,7 +29,7 @@ public abstract class BookScreenMixin extends Screen {
 
     // a lectern is the only book gui backed by a container, so only show its sync id / revision
     @Inject(at = @At("TAIL"), method = "extractRenderState")
-    private void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void extractRenderState(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (SharedVariables.enabled && this.minecraft.player != null && this.minecraft.player.containerMenu instanceof LecternMenu) {
             UiUtilsWidgets.drawContainerInfo(graphics, this.font);
         }

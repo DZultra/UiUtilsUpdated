@@ -52,7 +52,7 @@ public abstract class HandledScreenMixin extends Screen implements ChatBoxHolder
     }
 
     @Inject(at = @At("TAIL"), method = "extractRenderState")
-    private void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void extractRenderState(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (SharedVariables.enabled) {
             UiUtilsWidgets.drawContainerInfo(graphics, this.font);
         }
