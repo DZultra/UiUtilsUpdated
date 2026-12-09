@@ -1,110 +1,114 @@
-## ⚠️ This Repository is an unofficial fork and port for newer versions of the popular Plugin Debugging Mod UI-Utils. ⚠️
-## ⚠️ This repo is a port of the old version of the mod which does not contain any of the new network controlling features the new closed-source versions of the mod has. ⚠️
+# UI Utils Updated
 
-# UI-Utils
-Plugin debugging mod. May be incompatible with mac, needs Fabric API.
----
+A Minecraft Fabric client mod for debugging server plugin GUIs. It lets you close GUIs without telling the server, de-sync them, hold back or block container clicks, fabricate click packets by hand, chat while a GUI is open and bypass server resource packs.
 
-# How to use:
+> [!WARNING]
+> This is an unofficial fork and port of the popular plugin debugging mod **UI-Utils** for newer Minecraft versions.
+> It is based on the old open-source version of the mod and does **not** contain any of the newer network controlling features of the closed-source versions.
 
----
+## Disclaimer
 
-- Open any inventory / container with the mod, and you should see some buttons and a text field.
+Stuff can break, things might crash, any issues you encounter are not my responsibility. Use at your own risk.
+Any issue reports or pull requests are welcome and will be considered, but I cannot guarantee that I will be able to fix or implement them.
+I will try to keep this mod updated, but I cannot guarantee that it will always be compatible with the latest versions of Minecraft or Fabric API.
 
-![image](images/gui.png)
+## What this mod does
 
-- "Close without packet" closes your current GUI (ScreenHandler) without sending a `CloseHandledScreenC2SPacket` to the server.
+When you open any inventory or container, a column of buttons and a chat field appear in the top left corner of the screen. They are listed here from top to bottom in their default order, which can be changed in the [settings](#configuration):
 
-- "De-sync" closes your current GUI server-side and keeps it open client-side.
+* **Close without packet** closes your current GUI without sending a `ServerboundContainerClosePacket`, so the server still thinks it is open.
+* **De-sync** does the opposite: it closes the GUI server-side while it stays open client-side.
+* **Send packets: true/false** sets whether the client sends `ServerboundContainerClickPacket`s and `ServerboundContainerButtonClickPacket`s at all.
+* **Delay packets: true/false** holds those packets back while it is on and sends them all at once when it is turned off.
+* **Save GUI** stores your current GUI. Press the **Restore Screen** key (`V` by default) to reopen it.
+* **Disconnect and send packets** sends all delayed packets and disconnects right afterwards (this can cause race conditions on non-vanilla servers).
+* **Fabricate packet** opens a window to build your own click packets (see the [tutorial](#fabricate-packet-tutorial)).
+* **Copy GUI Title JSON** copies the title of the current GUI as JSON.
+* The **chat box** lets you chat or run commands while a GUI is open.
 
-- "Send packets: true/false" tells the client whether it should send any `ClickSlotC2SPacket`(s) and `ButtonClickC2SPacket`(s).
+To the right of the buttons, **Sync Id** and **Revision** show the numbers the client and server use to keep GUI packets in sync. You need them for the [Fabricate packet](#fabricate-packet-tutorial) windows, and they can be hidden in the settings.
 
-- "Delay packets: true/false" when turned on it will store all `ClickSlotC2SPacket`(s) and `ButtonClickC2SPacket`(s) into a list and will not send them immediately until turned off which sends them all at once.
+Books and lecterns get the same buttons. The sign editor gets **Close without packet** (closes the sign without sending its text) and **Disconnect**, and the in-bed screen gets **Client wake up** (wakes you up client-side only).
 
-- "Save GUI" saves your current GUI to a variable and can be accessed by pressing a keybinding in the keybinding options (default key is 'V').
+The mod can also bypass server resource packs, see [Configuration](#configuration).
 
-- "Disconnect and send packets" will if "Delay packets" is turned on send the list of stored packets immediately and then disconnect right afterward (can create potential race conditions on non-vanilla servers).
+## Commands & keybinds
 
-- "Sync Id: ??" is a number used internally to sync various GUI related packets.
+* `/uiutils toggle` turns the whole mod on or off.
+* `/uiutils config` opens the settings.
+* **Restore Screen** (`V` by default) reopens the GUI stored with **Save GUI**.
+* **Open Settings** (unbound by default) opens the settings.
 
-- "Revision: ??" is a number used internally to sync various GUI related packets sent from the server to the client.
+Both keybinds can be changed in the vanilla controls screen under **UI Utils Updated**. The commands are client-side only and also work from the chat box.
 
-- "Fabricate packet" allows you to create a custom `ClickSlotC2SPacket` and `ButtonClickC2SPacket` within a window it creates.
+## Configuration
 
-- "Copy GUI Title JSON" copies the name of your current GUI in JSON format.
+The settings can be changed via YACL (accessible through Mod Menu, `/uiutils config` and the Open Settings keybind) or at `minecraft/config/ui_utils_updated.json5`
 
-- The text box is a chat field for chatting or running commands while in a GUI.
+* Set `enabled` to `false` to turn the whole mod off. No buttons, overlay or chat box are shown, packets are no longer held back or blocked, delayed packets are dropped and resource packs are no longer bypassed. (true by default; every other option only applies while this is `true`)
+* Set `showContainerInfo` to `false` to hide the Sync Id and Revision overlay. (true by default)
+* Set `containerScreens`, `bookScreens`, `signScreens` or `inBedScreen` to `false` to hide the buttons on container screens, books and lecterns, the sign editor or the in-bed screen. (all true by default)
+* Set `keepPacketToggles` to `true` to keep **Send packets** and **Delay packets** as they are when you leave a server. (false by default, so both are reset when you leave; they are always reset when the game restarts, and delayed packets are always dropped when you leave a server)
+* Set `resourcePackBypass` to `true` to tell servers that their required resource pack was downloaded and loaded, without actually downloading it. (false by default)
+* Set `forceDeny` to `true` to also bypass resource packs the server marks as optional. Try this if you still get kicked. (false by default, only affects packs if `resourcePackBypass` is set to `true`)
+* Use the Container Widgets list (`containerWidgets` in the config file) to choose which buttons are shown in container screens, books and lecterns, and in which order from top to bottom. Entries can be moved with the arrows, removed, and added back at the bottom. Only existing widgets can be added and each one is shown once. The possible entries are `CLOSE_WITHOUT_PACKET`, `DE_SYNC`, `SEND_PACKETS`, `DELAY_PACKETS`, `SAVE_GUI`, `DISCONNECT_AND_SEND_PACKETS`, `FABRICATE_PACKET`, `COPY_GUI_TITLE_JSON` and `CHAT_BOX`, which is also the default order.
 
----
+## Fabricate packet tutorial
 
-### Fabricate packet tutorial:
+The Fabricate packet windows may not work on macOS. The rest of the mod should.
 
----
+### Click Slot
 
-- `ClickSlotC2SPacket`(s) are what the client sends to the server when clicking any slot in a GUI (e.g. shift clicking an item).
+`ServerboundContainerClickPacket`s are what the client sends to the server when clicking any slot in a GUI (e.g. shift clicking an item).
 
-- When clicking the "Fabricate packet" button you should see this window appear (may not work on OSX):
+When clicking the **Fabricate packet** button you should see this window appear:
 
 ![image](images/packet_option.png)
 
-- Clicking "Click Slot" will open up this window:
+Clicking **Click Slot** will open up this window:
 
 ![image](images/click_slot_packet.png)
 
-- Enter the "Sync Id" and "Revision" value you see in the in-game GUI to the "Click Slot Packet" GUI.
+* Enter the **Sync Id** and **Revision** values you see in the in-game GUI.
+* Set **Slot** to the slot you would like to click (starting from 0). You can generally find the slot layout of common GUIs online, e.g. the double chest:
 
-- The "Slot" value should be set to what slot you would like to click (starting from 0) you can generally find the location of GUI slots on Google for generic GUI(s), e.g. double chest:
+  ![image](images/slots.png)
 
- ![image](images/slots.png)
+* Set **Button** to 0 for a left-click or 1 for a right-click (0-8 and 40 are explained below).
+* Set **Action** to one of these options:
 
-- The "Button" field should be set to either: (0 is a left-click, 1 is a right-click, 0-8 and 40 will be explained below).
+  ![image](images/click_slot_actions.png)
 
-- The "Action" field should be set to one of these options,
+  * `PICKUP` puts the item in the slot on your cursor or vice versa.
+  * `QUICK_MOVE` is a shift click.
+  * `SWAP` acts as a hotbar or offhand swap: with **Button** set to 0-8 it swaps the item in **Slot** with that hotbar slot (starting from 0), with **Button** set to 40 it swaps it with your offhand.
+  * `CLONE` acts as a middle click to clone items (only works in creative mode).
+  * `THROW` drops the item in **Slot**.
+  * `QUICK_CRAFT` is a bit complicated, so you will have to experiment yourself or look into some code for it.
+  * `PICKUP_ALL` picks up all items matching the item on your cursor, as long as **Slot** is within the bounds of that GUI.
+* **Times to send** sets how many times the packet is sent when pressing **Send**.
+* The **Delay** checkbox makes the packet follow **Send packets** and **Delay packets** like a normal click.
+* **Send** sends the packet and tells you whether it was sent successfully.
 
-![image](images/click_slot_actions.png)
-
-- "PICKUP" puts the item on the slot field on your cursor or vice versa, "QUICK_MOVE" is a shift click, "SWAP" acts as a hotbar or offhand swap (e.g. if your "Action" is set to "SWAP" and the "Button" set to 0-8, it will swap the item in the "Slot" field to one of those hotbar slots (starting from 0) or vice versa, "Button" being set to 40 will swap the item in the "Slot" field to your offhand or vice versa), "CLONE" acts as a middle click to clone items (only works in creative mode), "THROW" drops the item in the "Slot" field, "QUICK_CRAFT" is a bit complicated, so you will have to experiment yourself or look into some code for it, "PICKUP_ALL" will pick up all the items matching to the item on your cursor, as long as "Slot" is within bounds of that GUI.
-
-- The "Send" button will send the packet for with all the info you inputted and will give a response if it was successful or failed to send the packet you provided.
-
-- The "Times to send" field tells the client how many times to send that packet when pressing "Send".
-
-- The delay checkbox tells the client if the packet should wait while "Delay Packets" is on.
-
----
-
-- Example of this feature:
+Example: clicking **Send** here drops the bedrock item on the ground.
 
 ![image](images/click_slot_example.png)
 
-- When clicking "Send" in the above image, it should drop the bedrock item on the ground.
-
 ![image](images/click_slot_example_2.png)
 
+### Button Click
 
-- Fabricate packet tutorial (Button Click):
----
+`ServerboundContainerButtonClickPacket`s are what the client sends to the server when clicking a button in a GUI (e.g. clicking an enchantment in an enchantment table).
 
-- `ButtonClickC2SPacket`(s) are what the client sends to the server when clicking a button in a server-side GUI (e.g. clicking an enchantment in an enchantment table).
-
-- When clicking the "Fabricate packet" button you should see this window appear:
-
-![image](images/packet_option.png)
-
-- Clicking "Button Click" will open up this window:
+Clicking **Button Click** in the Fabricate packet window will open up this window:
 
 ![image](images/button_click_packet.png)
 
-- Enter the "Sync Id" field in the "Button Click Packet" GUI as the "Sync Id" value you will see in the in-game GUI.
+* Enter the **Sync Id** you see in the in-game GUI.
+* Set **Button Id** to the button you would like to click (starting from 0).
+* **Times to send** and **Delay** work like in the Click Slot window.
 
-- Enter the "Button Id" field as what button you would like to click in a GUI (starting from 0.)
-
-- Enter into the field "Times to send" (by default it's one) the amount of packets you would like to send.
-
-- Check the "Delay" checkbox if you would like to delay your packet while "Delay Packets" is on.
-
-- Example of this feature:
----
+Example:
 
 ![image](images/enchant.png)
 
@@ -112,34 +116,15 @@ Plugin debugging mod. May be incompatible with mac, needs Fabric API.
 
 ![image](images/enchant_3.png)
 
----
+## Compatibility
 
-## "^toggleuiutils" command:
+| Minecraft Version | Supported                          |
+|-------------------|------------------------------------|
+| 26.4+             | ✅                                 |
+| 26.1.2 - 26.3     | ❌ (older releases, not supported) |
 
----
-- Enables/Disables UI-Utils in-game GUI rendering.
----
+## Dependencies
 
-## Resource Pack Bypassing
-
----
-
-You can bypass a required resource pack on a server by turning on "Bypass Resource Pack" in the multiplayer screen, if you still get kicked, enable "Force Deny", which will block all resource packs.
-
----
-
-## Building:
-
----
-
-You can find building instructions on the UI-Utils website (https://ui-utils.com).
-
----
-
-This mod concept is not an original idea, there are similar mods out there that have similar features, the goal of this mod is to be on the latest version and have some additional features.
-
-Some images here may be outdated.
-
-Note that mac may work with most of the mod but not the fabricate packet feature potentially.
-
-That's all the features for this mod currently, there may be more updates in the future but I cannot guarantee.
+| Fabric API          | YetAnotherConfigLib   | Mod Menu (Optional) |
+|---------------------|-----------------------|---------------------|
+| \>=0.169.3+26.4     | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.1      |

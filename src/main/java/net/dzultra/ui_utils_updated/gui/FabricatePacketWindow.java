@@ -1,7 +1,6 @@
-package com.ui_utils.gui;
+package net.dzultra.ui_utils_updated.gui;
 
-import com.ui_utils.MainClient;
-import com.ui_utils.UiPackets;
+import net.dzultra.ui_utils_updated.UiPackets;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -10,12 +9,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.inventory.ContainerInput;
+import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.Color;
 import java.awt.Font;
 
-// swing windows for sending custom click slot / button click packets, everything here runs on the swing event dispatch thread
+// everything here runs on the Swing event dispatch thread
 final class FabricatePacketWindow {
     private static final Font MONOSPACE = new Font(Font.MONOSPACED, Font.PLAIN, 10);
     private static final Color DARK_WHITE = new Color(220, 220, 220);
@@ -55,12 +55,12 @@ final class FabricatePacketWindow {
         JTextField revisionField = addField(frame, "Revision:", "", 50);
         JTextField slotField = addField(frame, "Slot:", "", 75);
         JTextField buttonField = addField(frame, "Button:", "", 100);
-        JComboBox<ContainerInput> actionField = addActionField(frame);
+        JComboBox<ContainerInput> actionField = addActionField(frame, 125);
         JTextField timesToSendField = addField(frame, "Times to send:", "1", 190);
 
         addSendRow(frame, 150, (delay, statusLabel) -> {
-            Integer syncId = parseInt(syncIdField, Integer.MIN_VALUE, Integer.MAX_VALUE);
-            Integer revision = parseInt(revisionField, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            Integer syncId = parseInt(syncIdField);
+            Integer revision = parseInt(revisionField);
             Integer slot = parseInt(slotField, Short.MIN_VALUE, Short.MAX_VALUE);
             Integer button = parseInt(buttonField, Byte.MIN_VALUE, Byte.MAX_VALUE);
             Integer timesToSend = parseInt(timesToSendField, 1, Integer.MAX_VALUE);
@@ -86,8 +86,8 @@ final class FabricatePacketWindow {
         JTextField timesToSendField = addField(frame, "Times to send:", "1", 130);
 
         addSendRow(frame, 95, (delay, statusLabel) -> {
-            Integer syncId = parseInt(syncIdField, Integer.MIN_VALUE, Integer.MAX_VALUE);
-            Integer buttonId = parseInt(buttonIdField, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            Integer syncId = parseInt(syncIdField);
+            Integer buttonId = parseInt(buttonIdField);
             Integer timesToSend = parseInt(timesToSendField, 1, Integer.MAX_VALUE);
 
             if (syncId == null || buttonId == null || timesToSend == null) {
@@ -101,37 +101,29 @@ final class FabricatePacketWindow {
         frame.setVisible(true);
     }
 
-    // packets with "Delay" checked go through the normal send path, so "Send packets" / "Delay packets" apply to them,
-    // packets without it are written straight to the connection
+    // "Delay" means the packet takes the normal send path, where the "Send packets" / "Delay packets" toggles apply
     private static void send(Packet<?> packet, boolean delay, int timesToSend, JLabel statusLabel) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getConnection() == null) {
-            showStatus(statusLabel, false, "You must be connected to a server!");
-            return;
-        }
-
         mc.execute(() -> {
             ClientPacketListener connection = mc.getConnection();
-            if (connection == null) {
-                MainClient.LOGGER.warn("Minecraft connection was null while sending fabricated packets.");
-                return;
-            }
-            for (int i = 0; i < timesToSend; i++) {
-                if (delay) {
-                    connection.send(packet);
-                } else {
-                    UiPackets.sendDirectly(connection, packet);
+            if (connection != null) {
+                for (int i = 0; i < timesToSend; i++) {
+                    if (delay) {
+                        connection.send(packet);
+                    } else {
+                        UiPackets.sendDirectly(connection, packet);
+                    }
                 }
             }
+            boolean sent = connection != null;
+            SwingUtilities.invokeLater(() -> showStatus(statusLabel, sent, sent ? "Sent successfully!" : "You must be connected to a server!"));
         });
-        showStatus(statusLabel, true, "Sent successfully!");
     }
 
     private interface SendAction {
         void send(boolean delay, JLabel statusLabel);
     }
 
-    // adds the "Send" button, "Delay" checkbox and status label in one row
     private static void addSendRow(JFrame frame, int y, SendAction action) {
         JLabel statusLabel = new JLabel();
         statusLabel.setVisible(false);
@@ -155,6 +147,7 @@ final class FabricatePacketWindow {
 
     private static JFrame createFrame(String title, int height) {
         JFrame frame = new JFrame(title);
+        frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         frame.setBounds(0, 0, 450, height);
         frame.setResizable(false);
         frame.setLocationRelativeTo(null);
@@ -179,8 +172,7 @@ final class FabricatePacketWindow {
         return field;
     }
 
-    private static JComboBox<ContainerInput> addActionField(JFrame frame) {
-        int y = 125;
+    private static JComboBox<ContainerInput> addActionField(JFrame frame, int y) {
         addLabel(frame, "Action:", y);
         JComboBox<ContainerInput> field = new JComboBox<>(ContainerInput.values());
         field.setFocusable(false);
@@ -201,7 +193,6 @@ final class FabricatePacketWindow {
         return button;
     }
 
-    // shows a status message for a short time
     private static void showStatus(JLabel statusLabel, boolean success, String text) {
         statusLabel.setForeground(success ? Color.GREEN.darker() : Color.RED.darker());
         statusLabel.setText(text);
@@ -220,8 +211,11 @@ final class FabricatePacketWindow {
         statusLabel.putClientProperty("hideTimer", timer);
     }
 
-    // returns null if the field does not contain an integer within [min, max]
-    private static Integer parseInt(JTextField field, int min, int max) {
+    private static @Nullable Integer parseInt(JTextField field) {
+        return parseInt(field, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    private static @Nullable Integer parseInt(JTextField field, int min, int max) {
         try {
             int value = Integer.parseInt(field.getText().trim());
             return value >= min && value <= max ? value : null;

@@ -1,20 +1,17 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.ui_utils.mixin",
+  "package": "net.dzultra.ui_utils_updated.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractContainerScreenMixin",
+    "AbstractRecipeBookScreenMixin",
     "AbstractSignEditScreenMixin",
     "BookScreenMixin",
-    "ChatScreenMixin",
-    "ClientCommonNetworkHandlerMixin",
-    "ClientConnectionMixin",
-    "CreativeInventoryScreenMixin",
-    "HandledScreenMixin",
-    "MultiplayerScreenMixin",
-    "RecipeBookScreenMixin",
-    "SleepingChatScreenMixin",
-    "accessor.ClientConnectionAccessor"
+    "ClientCommonPacketListenerImplMixin",
+    "ConnectionMixin",
+    "CreativeModeInventoryScreenMixin",
+    "InBedChatScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -2,52 +2,39 @@
   "schemaVersion": 1,
   "id": "ui-utils",
   "version": "${version}",
-
-  "name": "UI Utils",
-  "description": "Plugin debugging mod. Updated by DZultra to newest version.",
+  "name": "UI Utils Updated",
+  "description": "A mod to debug plugins. Updated by DZultra to newer versions.",
   "authors": [
-    "Coderx_Gamer",
-    "MrBreakNFix",
     "DZultra"
   ],
   "contact": {
-    "homepage": "https://ui-utils.com",
-    "sources": "https://github.com/Coderx-Gamer/ui-utils"
+    "homepage": "https://modrinth.com/project/ui-utils-updated",
+    "sources": "https://github.com/DZultra/UiUtilsUpdated",
+    "issues": "https://github.com/DZultra/UiUtilsUpdated/issues"
   },
-
-  "license": [
-    "CC BY-NC-SA 4.0",
-    "The mod may not be uploaded to any mod hosting websites or other platforms, including but not limited to 9minecraft.net, without explicit written permission from MrBreakNFix and Coderx_Gamer. All rights reserved."
-  ],
+  "license": "MIT",
   "icon": "assets/ui_utils/icon.png",
-
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.ui_utils.MainClient"
+      "net.dzultra.ui_utils_updated.UiUtilsUpdatedClient"
+    ],
+    "modmenu": [
+      "net.dzultra.ui_utils_updated.ModMenuIntegration"
     ]
   },
   "mixins": [
     "ui_utils.mixins.json"
   ],
-
   "depends": {
-    "fabricloader": ">=0.20.1",
-    "fabric-api": "*",
-    "minecraft": ["~26.4"],
-    "java": ">=25"
+    "fabricloader": ">=${loader_version}",
+    "minecraft": ">=${proper_mc_version}",
+    "java": ">=25",
+    "fabric-api": ">=${fabric_api_version}",
+    "yet_another_config_lib_v3": ">=${yacl}"
   },
-
-  "accessWidener": "ui_utils.accesswidener",
-
-  "breaks": {
-    "modernfix": "*",
-    "wurst": "*",
-    "essential": "*"
+  "suggests": {
+    "modmenu": ">=${mod_menu}"
   },
-
-  "custom": {
-    "modmenu:clientsideOnly": true,
-    "modmenu:api": false
-  }
+  "accessWidener": "ui_utils.accesswidener"
 }
